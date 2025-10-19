@@ -1,0 +1,106 @@
+document.addEventListener('DOMContentLoaded', () => {
+    // Referências das telas
+    const cadastroScreen = document.getElementById('cadastro-screen');
+    const loginScreen = document.getElementById('login-screen');
+    const mainAppScreen = document.getElementById('main-app-screen');
+
+    // Referências dos formulários
+    const cadastroForm = document.getElementById('cadastroForm');
+    const loginForm = document.getElementById('loginForm');
+
+    // Referências dos links de troca
+    const showLoginLink = document.getElementById('showLogin');
+    const showCadastroLink = document.getElementById('showCadastro');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    // Função para exibir uma tela e esconder as outras
+    function showScreen(screenToShow) {
+        cadastroScreen.classList.remove('active');
+        loginScreen.classList.remove('active');
+        mainAppScreen.classList.remove('active');
+        screenToShow.classList.add('active');
+    }
+
+    // --- Lógica de Navegação ---
+
+    // 1. Trocar para Login
+    showLoginLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        showScreen(loginScreen);
+    });
+
+    // 2. Trocar para Cadastro
+    showCadastroLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        showScreen(cadastroScreen);
+    });
+
+    // 3. Logout (Volta para Login)
+    logoutBtn.addEventListener('click', () => {
+        // Limpar token ou estado de login (integração futura com api.js)
+        localStorage.removeItem('motoValdoToken'); 
+        showScreen(loginScreen);
+        alert('Você saiu da conta.');
+    });
+
+    // --- Lógica do Cadastro ---
+    cadastroForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // Simulação de Coleta de Dados
+        const formData = new FormData(cadastroForm);
+        const data = Object.fromEntries(formData.entries());
+
+        // VALIDAÇÃO: Verifica se o campo CNH foi deixado em branco e o padroniza para "NÃO POSSUI" ou similar
+        if (!data.cnh || data.cnh.trim() === '') {
+            data.cnh = 'NÃO POSSUI CNH'; 
+        }
+
+        console.log('Dados do Condutor para envio:', data);
+        
+        // Chamada à função de API (simulação)
+        const success = await cadastrarCondutor(data); // Função definida em js/api.js
+
+        if (success) {
+            alert('Cadastro concluído com sucesso! Agora faça login.');
+            // REDIRECIONAMENTO CRUCIAL: Vai para a tela de Login após o cadastro.
+            showScreen(loginScreen); 
+            // Opcional: Pré-preenche o CPF no login
+            document.getElementById('login_cpf').value = data.cpf;
+            document.getElementById('login_senha').value = data.cpf; // Senha inicial
+        } else {
+            alert('Erro no cadastro. Tente novamente mais tarde.');
+        }
+    });
+
+    // --- Lógica do Login ---
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const cpf = document.getElementById('login_cpf').value;
+        const senha = document.getElementById('login_senha').value;
+        
+        // Chamada à função de API (simulação)
+        const token = await fazerLogin(cpf, senha); // Função definida em js/api.js
+
+        if (token) {
+            alert('Login bem-sucedido!');
+            localStorage.setItem('motoValdoToken', token); // Salva o token
+            showScreen(mainAppScreen); // Vai para a tela principal
+            inicializarMapa(); // Função definida em js/map.js
+        } else {
+            alert('Erro de login. Verifique seu CPF e Senha.');
+        }
+    });
+
+    // --- Verificação Inicial ---
+    // Checa se há um token salvo para ir direto para a tela principal
+    const token = localStorage.getItem('motoValdoToken');
+    if (token) {
+        showScreen(mainAppScreen);
+        inicializarMapa();
+    } else {
+        // Inicia na tela de Cadastro
+        showScreen(cadastroScreen);
+    }
+});

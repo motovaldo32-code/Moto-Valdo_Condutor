@@ -1,0 +1,84 @@
+// Configuração base da API (Ajustar para o URL real do seu Node.js/Painel Admin)
+const API_URL = 'http://localhost:3000/api/condutor'; 
+// OBS: Você substituirá 'localhost:3000' pelo domínio real do seu servidor de backend.
+
+/**
+ * Simula a chamada de cadastro ao Backend.
+ * @param {Object} condutorData - Dados do formulário do condutor.
+ * @returns {boolean} - true se o cadastro for bem-sucedido.
+ */
+async function cadastrarCondutor(condutorData) {
+    console.log('API: Enviando dados para o Backend...', condutorData);
+
+    try {
+        // **ESTRUTURA PARA ENVIO REAL**
+        /*
+        const response = await fetch(`${API_URL}/cadastro`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(condutorData),
+        });
+
+        if (!response.ok) {
+            throw new Error('Falha na resposta do servidor');
+        }
+
+        const result = await response.json();
+        // Fim da Estrutura Real
+        */
+
+        // SIMULAÇÃO DE SUCESSO PARA TESTE DE INTERFACE
+        await new Promise(resolve => setTimeout(resolve, 1500)); 
+        console.log('API: Cadastro simulado concluído.');
+        return true; 
+    } catch (error) {
+        console.error('Erro ao cadastrar condutor:', error);
+        return false;
+    }
+}
+
+/**
+ * Simula a chamada de login ao Backend.
+ * @param {string} cpf - CPF do condutor.
+ * @param {string} senha - Senha do condutor.
+ * @returns {string|null} - Token JWT simulado ou null em caso de falha.
+ */
+async function fazerLogin(cpf, senha) {
+    console.log(`API: Tentando login para CPF: ${cpf}`);
+
+    try {
+        // **ESTRUTURA PARA ENVIO REAL**
+        /*
+        const response = await fetch(`${API_URL}/login`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ cpf, senha }),
+        });
+
+        if (!response.ok) {
+            throw new Error('Credenciais inválidas ou falha no servidor');
+        }
+
+        const result = await response.json();
+        return result.token; // Retorna o token JWT
+        // Fim da Estrutura Real
+        */
+
+        // SIMULAÇÃO DE SUCESSO (Condição simples para o frontend)
+        await new Promise(resolve => setTimeout(resolve, 1000)); 
+        if (cpf.length === 11 && senha === cpf) { // Aceita se a senha for o próprio CPF (1º acesso)
+             console.log('API: Login simulado concluído.');
+             return 'simulated-jwt-token-12345'; // Retorna um token simulado
+        } else {
+             return null;
+        }
+
+    } catch (error) {
+        console.error('Erro ao fazer login:', error);
+        return null;
+    }
+}

@@ -1,0 +1,32 @@
+/**
+ * Inicializa o mapa usando Leaflet/OpenStreetMap.
+ */
+function inicializarMapa() {
+    // Verifica se o elemento do mapa existe e se já foi inicializado
+    const mapElement = document.getElementById('mapid');
+    if (!mapElement) return;
+
+    // Se o mapa já existe (e tem o atributo _leaflet_id), não recarrega
+    if (mapElement._leaflet_id) {
+        console.log('Mapa já inicializado.');
+        return;
+    }
+
+    console.log('Inicializando mapa...');
+
+    // Coordenadas de Monte Alegre, Pará, Brasil (Exemplo)
+    const MONTE_ALEGRE_COORD = [-2.0298, -54.0722]; 
+
+    // Cria o objeto mapa
+    const map = L.map('mapid').setView(MONTE_ALEGRE_COORD, 13); // 13 é o zoom
+
+    // Adiciona a camada do OpenStreetMap
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    // Adiciona um marcador na localização
+    L.marker(MONTE_ALEGRE_COORD).addTo(map)
+        .bindPopup("Sua localização atual (Monte Alegre - PA)")
+        .openPopup();
+}
